@@ -34,6 +34,19 @@
       ],
       "versions": [
         {
+          "version": "1.4.1",
+          "publishTimestamp": 1796260246,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wupeide518/dsh-model-pick-chip",
+            "commit": "74b6d2c03e4b81498801d4826927ade9913916b9",
+            "path": "plugin"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.3.0"
+          }
+        },
+        {
           "version": "1.4.0",
           "publishTimestamp": 1794970331,
           "source": {
