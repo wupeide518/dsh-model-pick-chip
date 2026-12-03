@@ -2,23 +2,20 @@
 
 DSH 插件索引（市场格式 1）+ 源码。插件本体在 [`plugin/`](./plugin)。
 
-> 索引目前**只提供 1.3.0**。旧版本（1.0.0/1.1.0/1.2.0）已从 `versions` 移除：
+> 索引目前提供 **1.4.0 / 1.3.0**。更早的版本（1.0.0/1.1.0/1.2.0）已从 `versions` 移除：
 > 1.0.0 与 1.1.0 因模块 id 与包名不一致，装上会「已加载但没注册」、看不到效果。
 
 ## 装插件
 
 1. DSH → **插件** → **发现** → **添加索引源**
-2. 填**固定到提交**的地址（内容不可变，绕开 CDN 缓存）：
-
-   ```
-   https://cdn.jsdelivr.net/gh/wupeide518/dsh-model-pick-chip@a576222cc70436d5010a8e7dc997a976adf6db79/index.json
-   ```
-
-   也可以跟 `@main` 走最新版，但 jsdelivr 对 `@main` 有缓存，更新可能延迟数小时：
+2. 填这个地址（**固定不变，订阅一次就够**）：
 
    ```
    https://cdn.jsdelivr.net/gh/wupeide518/dsh-model-pick-chip@main/index.json
    ```
+
+   jsdelivr 对 `@main` 有缓存，但每次发版后都会主动 purge，通常几分钟内就能看到新版本；
+   如果长时间不更新，说明缓存未刷新，稍后再试或让维护者 purge。
 
    能直连 GitHub 时等价用 raw：
    `https://raw.githubusercontent.com/wupeide518/dsh-model-pick-chip/main/index.json`

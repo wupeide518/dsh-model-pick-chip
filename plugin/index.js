@@ -136,8 +136,80 @@ async function readBalance() {
   return { ok: true, value: { status: 'ready', value, bonusWallets } };
 }
 
+/**
+ * The `llm` service is captured here because both catalog queries need it and
+ * the channel handler is module scoped.
+ */
+let llm = null;
+
+/** Modality answers change only on provider reload; five minutes is plenty. */
+const MODALITY_TTL_MS = 5 * 60_000;
+const modalityCache = new Map();
+
+function keptModalities(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((item) => item === 'text' || item === 'image');
+}
+
+/**
+ * Which inputs each model of one provider accepts. The client seat's directory
+ * snapshot carries no modality data, so the only source is the provider
+ * catalog the Host already holds.
+ */
+async function readModalities(provider) {
+  if (typeof provider !== 'string' || provider === '') return { ok: false, reason: 'bad-request' };
+  const cached = modalityCache.get(provider);
+  if (cached !== undefined && Date.now() - cached.at < MODALITY_TTL_MS) return { ok: true, value: cached.value };
+  if (llm === null || typeof llm.listModels !== 'function') return { ok: false, reason: 'no-llm' };
+  const list = await llm.listModels(provider);
+  const models = {};
+  for (const model of Array.isArray(list) ? list : []) {
+    if (model === null || typeof model !== 'object' || typeof model.id !== 'string') continue;
+    models[model.id] = { input: keptModalities(model.inputModalities) };
+  }
+  const value = { provider, models };
+  modalityCache.set(provider, { at: Date.now(), value });
+  return { ok: true, value };
+}
+
+/** Context window and output ceiling: only the exact-model lookup knows them. */
+async function readModelInfo(provider, model) {
+  if (typeof provider !== 'string' || provider === '' || typeof model !== 'string' || model === '') {
+    return { ok: false, reason: 'bad-request' };
+  }
+  if (llm === null || typeof llm.resolveModelInfo !== 'function') return { ok: false, reason: 'no-llm' };
+  const info = await llm.resolveModelInfo(provider, model);
+  if (info === null || typeof info !== 'object') return { ok: false, reason: 'empty' };
+  return {
+    ok: true,
+    value: {
+      input: keptModalities(info.inputModalities),
+      contextWindow: info.context !== undefined && info.context !== null && Number.isInteger(info.context.contextWindow)
+        ? info.context.contextWindow
+        : null,
+      maxTokens: Number.isSafeInteger(info.defaultMaxTokens) ? info.defaultMaxTokens : null,
+    },
+  };
+}
+
 /** Same envelope shape as the panel's HTTP channel in the sibling plugin. */
-const channelHandler = async (endpoint) => {
+const channelHandler = async (endpoint, payload) => {
+  const field = (name) => (payload !== null && typeof payload === 'object' ? payload[name] : undefined);
+  if (endpoint === 'modalities' || endpoint === 'modelinfo') {
+    try {
+      const answer = endpoint === 'modalities'
+        ? await readModalities(field('provider'))
+        : await readModelInfo(field('provider'), field('model'));
+      if (answer.ok === true) return { ok: true, value: answer.value };
+      return { ok: false, error: { code: 'mpc/catalog-failed', message: answer.reason, details: { reason: answer.reason } } };
+    } catch (error) {
+      log(`catalog ${endpoint} failed: ${(error && error.stack) || error}`);
+      return {
+        ok: false,
+        error: { code: 'mpc/catalog-failed', message: String((error && error.message) || error), details: { reason: 'error' } },
+      };
+    }
+  }
   if (endpoint !== 'balance') {
     return { ok: false, error: { code: 'gateway/bad-request', message: `unknown endpoint ${JSON.stringify(endpoint)}`, details: {} } };
   }
@@ -184,13 +256,18 @@ const rawRoute = async (req, res) => {
     res.end('body is not JSON');
     return;
   }
-  const result = await channelHandler(body && body.method);
+  const result = await channelHandler(body && body.method, body && body.payload);
   res.writeHead(200, { 'content-type': 'application/json' });
   res.end(JSON.stringify({ type: 'server-response', rpcId: body && body.rpcId, result }));
 };
 
 export function apply(ctx) {
   let mounted = false;
+  /** Provider catalog queries for the client's modality tags and tooltip. */
+  ctx.inject(['llm'], (scope) => {
+    llm = scope.llm;
+    return () => { llm = null; };
+  });
   const tryMount = (label, mount) => {
     if (mounted) return;
     try {

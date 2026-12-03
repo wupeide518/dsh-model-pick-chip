@@ -39,8 +39,9 @@ window.__ModuleLoader__.load({
       unavailable: '子会话不能切换模型',
       count: '{n} 个',
       loadError: '加载失败：{message}',
-      visionBridge: 'modlens 读图模型',
-      visionHint: '用 modlens 把图片读成文字再喂给纯文本模型',
+      visionBridge: '读图包装模型',
+      bridgeWrapper: '自动识图',
+      visionHint: '另一套「把图片读成文字再喂给纯文本模型」的包装提供方（modlens / 自动识图）',
       teamLabel: '启用智能体团队协作',
       teamInfo: '通过共享任务板协调多个智能体的分工与进度，复杂任务表现更佳，token 开销也相应更高。',
       teamFailed: '无法确认智能体团队协作设置已保存，请重试：{message}',
@@ -62,6 +63,14 @@ window.__ModuleLoader__.load({
       balReasonEmpty: '账号里还没有可显示的余额',
       balReasonFailed: '平台没有返回余额（请求失败或超时）',
       balReasonError: '调用出错：{message}',
+      modVision: '视觉',
+      tipInput: '输入',
+      tipText: '文本',
+      tipImage: '图片',
+      tipUndeclared: '未声明',
+      tipNoDeclare: '该提供方没有披露能力清单',
+      tipCtx: '上下文 {value}',
+      tipOut: '输出上限 {value}',
     };
     const en = {
       menuAria: 'Choose a model provider',
@@ -91,8 +100,9 @@ window.__ModuleLoader__.load({
       unavailable: 'Sub-sessions cannot switch models',
       count: '{n}',
       loadError: 'Load failed: {message}',
-      visionBridge: 'modlens vision',
-      visionHint: 'Images are read by modlens and passed as text for text-only models',
+      visionBridge: 'Image bridge providers',
+      bridgeWrapper: 'auto vision',
+      visionHint: 'Providers that read images as text before calling a text-only model (modlens / auto vision)',
       teamLabel: 'Enable agent team collaboration',
       teamInfo: 'Coordinates several agents through a shared task board — better on complex tasks, with a correspondingly higher token cost.',
       teamFailed: 'Could not confirm the agent team setting was saved, please retry: {message}',
@@ -114,6 +124,14 @@ window.__ModuleLoader__.load({
       balReasonEmpty: 'The account has no balance to show yet',
       balReasonFailed: 'The platform did not return a balance (request failed or timed out)',
       balReasonError: 'Call failed: {message}',
+      modVision: 'Vision',
+      tipInput: 'Input',
+      tipText: 'Text',
+      tipImage: 'Image',
+      tipUndeclared: 'Not declared',
+      tipNoDeclare: 'This provider publishes no capability list',
+      tipCtx: 'Context {value}',
+      tipOut: 'Max output {value}',
     };
 
     const CSS = `
@@ -137,11 +155,23 @@ html.dark .mpc-menu,html[data-theme="dark"] .mpc-menu,body.dark .mpc-menu{backgr
 .mpc-mono{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:rgba(17,24,39,.06);color:var(--dsw-alias-label-secondary,#4b5563);font-size:11px;font-weight:600;line-height:1;text-transform:uppercase}
 .mpc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .mpc-sub{flex:none;color:var(--dsw-alias-label-tertiary,#9ca3af);font-size:11px}
-.mpc-check{flex:none;display:inline-flex;color:#111827}
+.mpc-check{flex:none;display:inline-flex;width:13px;justify-content:flex-end;color:#111827}
+.mpc-check[data-on="false"]{visibility:hidden}
 .mpc-chev{flex:none;display:inline-flex;color:var(--dsw-alias-label-tertiary,#b0b4bb);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .mpc-head-row[aria-expanded="true"]{background:rgba(17,24,39,.06)}
 .mpc-head-row[aria-expanded="true"] .mpc-chev{transform:rotate(90deg)}
 .mpc-tag{flex:none;padding:1px 6px;border-radius:5px;background:rgba(17,24,39,.06);color:var(--dsw-alias-label-secondary,#6b7280);font-size:11px;line-height:16px}
+.mpc-tag-vision{display:inline-flex;align-items:center;gap:3px}
+.mpc-tag-vision svg{width:10px;height:10px;flex:none}
+.mpc-tip{position:fixed;z-index:92;width:212px;box-sizing:border-box;padding:8px 10px;border-radius:11px;border:1px solid rgba(17,24,39,.08);background-color:#ffffff;box-shadow:0 12px 28px rgba(15,23,42,.16),0 2px 6px rgba(15,23,42,.06);color:var(--dsw-alias-label-primary,#111827);font-family:var(--dsw-font-family,inherit);pointer-events:none;animation:mpc-tip-in .14s ease-out}
+html.dark .mpc-tip,html[data-theme="dark"] .mpc-tip,body.dark .mpc-tip{background-color:#2b2c31;border-color:rgba(255,255,255,.1)}
+@keyframes mpc-tip-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+.mpc-tip-name{font-size:12.5px;font-weight:600;line-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpc-tip-row{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8f98)}
+.mpc-chip{padding:0 5px;border-radius:4px;background:rgba(17,24,39,.07);color:var(--dsw-alias-label-secondary,#4b5563);font-size:11px;line-height:16px}
+.mpc-chip[data-on="false"]{background:transparent;border:1px dashed rgba(17,24,39,.22);color:var(--dsw-alias-label-tertiary,#b0b4bb)}
+.mpc-tip-meta{margin-top:4px;color:var(--dsw-alias-label-tertiary,#9ca3af);font-size:11px;line-height:15px}
+html.dark .mpc-chip,html[data-theme="dark"] .mpc-chip,body.dark .mpc-chip{background:rgba(255,255,255,.1)}
 .mpc-sect{padding:8px 8px 2px;color:var(--dsw-alias-label-tertiary,#9ca3af);font-size:11px;line-height:16px}
 .mpc-search{width:100%;box-sizing:border-box;margin:2px 0 4px;padding:6px 9px;border:1px solid rgba(17,24,39,.12);border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:12.5px;outline:none}
 .mpc-search:focus{border-color:rgba(77,107,254,.55)}
@@ -203,6 +233,7 @@ html.dark .mpc-btn[data-primary="true"],html[data-theme="dark"] .mpc-btn[data-pr
 .mpc-bal[data-state="failed"]{padding:1px 6px;border:1px dashed rgba(17,24,39,.22);background:transparent;color:var(--dsw-alias-label-tertiary,#9ca3af);cursor:default}
 .mpc-bal[data-state="loading"]{color:var(--dsw-alias-label-tertiary,#9ca3af);cursor:default}
 .mpc-bal-inline{margin-left:auto;padding-right:2px;color:var(--dsw-alias-label-secondary,#6b7280);font-size:11px;line-height:16px;font-variant-numeric:tabular-nums}
+.mpc-bal-inline[data-state="low"]{color:#b45309}
 .mpc-card{position:fixed;z-index:96;width:250px;padding:11px 12px;border-radius:12px;border:1px solid rgba(17,24,39,.08);background:#fff;color:var(--dsw-alias-label-primary,#111827);box-shadow:0 16px 40px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.06);animation:mpc-card-in .15s cubic-bezier(.2,.8,.2,1)}
 @keyframes mpc-card-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .mpc-card-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dsw-alias-label-tertiary,#6b7280)}
@@ -236,9 +267,16 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
       if (el.textContent !== CSS) el.textContent = CSS;
     }
 
-    const Check = () => h('span', { className: 'mpc-check' },
+    /**
+     * `on === false` keeps the slot in the layout but invisible, so a list row
+     * does not shift by 13px between the selected and the unselected state.
+     */
+    const Check = (props) => h('span', { className: 'mpc-check', 'data-on': props && props.on === false ? 'false' : 'true' },
       h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
         h('path', { d: 'M3.4 8.4 6.4 11.4 12.6 4.9', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' })));
+    const Eye = () => h('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+      h('path', { d: 'M1.6 8S4 3.9 8 3.9 14.4 8 14.4 8 12 12.1 8 12.1 1.6 8 1.6 8Z', stroke: 'currentColor', strokeWidth: 1.3 }),
+      h('circle', { cx: 8, cy: 8, r: 1.9, stroke: 'currentColor', strokeWidth: 1.3 }));
     const ChevRight = () => h('span', { className: 'mpc-chev' },
       h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
         h('path', { d: 'M6.2 3.8 10.4 8l-4.2 4.2', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' })));
@@ -263,14 +301,38 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
     }
 
     /**
-     * `@liustack/modlens` registers one shadow provider per real provider, named
-     * `<provider> (modlens vision)`, holding only the text-only models it can
-     * feed image evidence to. They are real choices but they are noise next to
-     * the providers themselves, so the root pane collapses them into one row.
+     * Image bridges register one shadow provider per real provider: `@liustack/modlens`
+     * names it `<provider> (modlens vision)`, `dsh-vision-router` names it
+     * `<provider> + 自动识图`. Both are real choices, but next to the providers
+     * themselves they are noise, so the root pane collapses them into one row.
      */
-    const VISION_SUFFIX = /\s*\(modlens vision\)\s*$/i;
-    const isVisionGroup = (group) => /modlens/i.test(String(group.id)) || VISION_SUFFIX.test(String(group.label || group.name || '')) || VISION_SUFFIX.test(String(group.name || ''));
-    const stripVisionSuffix = (text) => String(text || '').replace(VISION_SUFFIX, '');
+    const MODLENS_SUFFIX = /\s*\(modlens vision\)\s*$/i;
+    const WRAPPER_SUFFIX = /\s*\+\s*自动识图\s*$/;
+    const BRIDGE_SUFFIX = new RegExp(MODLENS_SUFFIX.source + '|' + WRAPPER_SUFFIX.source, 'i');
+    /** Which bridge produced this shadow group, so the collapsed rows stay tellable apart. */
+    const bridgeOf = (group) => {
+      if (group === null || group === undefined) return null;
+      const label = String(group.label || group.name || '');
+      if (MODLENS_SUFFIX.test(label) || /modlens/i.test(String(group.id))) return 'modlens';
+      if (WRAPPER_SUFFIX.test(label)) return 'wrapper';
+      return null;
+    };
+    const isVisionGroup = (group) => bridgeOf(group) !== null;
+    const stripVisionSuffix = (text) => String(text || '').replace(BRIDGE_SUFFIX, '');
+
+    /** 128000 → "128K", 8192 → "8K", 1000000 → "1M"; the hover card has no room for digits. */
+    function formatWindow(value) {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+      const scaled = (base) => {
+        const n = value / base;
+        return Number.isInteger(n) ? String(n) : n.toFixed(1);
+      };
+      if (value >= 1_000_000) return scaled(1_000_000) + 'M';
+      if (value % 1000 === 0) return scaled(1000) + 'K';
+      if (value % 1024 === 0) return scaled(1024) + 'K';
+      if (value >= 1000) return scaled(1000) + 'K';
+      return String(value);
+    }
 
     /** Where the balance card's "去充值" link goes when the host exposes no link. */
     const TOP_UP_URL = 'https://platform.deepseek.com/top_up';
@@ -358,7 +420,7 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
      * the reasoning-effort ladder.
      */
     function Picker(props) {
-      const { locked, available, directory, load, select, resolveText, t, selectTeamMode, loadBalance } = props;
+      const { locked, available, directory, load, select, resolveText, t, selectTeamMode, loadBalance, loadModalities, loadModelInfo } = props;
       const state = useSyncExternalStore(
         useCallback((notify) => directory.subscribe(notify), [directory]),
         useCallback(() => directory.getSnapshot(), [directory]),
@@ -377,6 +439,10 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
       const [balOpen, setBalOpen] = useState(false);
       const [balPinned, setBalPinned] = useState(false);
       const [balPos, setBalPos] = useState(null);
+      /** Per-provider modality table: `{ [modelId]: { input: ('text'|'image')[] } }`. */
+      const [mods, setMods] = useState({});
+      const [tip, setTip] = useState(null);
+      const [tipInfo, setTipInfo] = useState(null);
       const triggerRef = useRef(null);
       const menuRef = useRef(null);
       const subRef = useRef(null);
@@ -387,6 +453,10 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
       /** Hover timers: the flyout and the balance card both open on intent, not on contact. */
       const hoverTimer = useRef(null);
       const balTimer = useRef(null);
+      /** Modality lookups happen once per provider per mount. */
+      const modsAsked = useRef(null);
+      if (modsAsked.current === null) modsAsked.current = new Set();
+      const tipTimer = useRef(null);
       /** True while the flyout is up because of hover, so a following click confirms instead of closing. */
       const hoverOpened = useRef(false);
 
@@ -485,6 +555,71 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
       const viewedVision = viewed ? isVisionGroup(viewed) : false;
       const shownModels = viewed ? filterModels(viewed.models, query) : [];
       const monogram = (group) => String(group?.label || '?').trim().slice(0, 1);
+
+      /**
+       * The session directory snapshot lists names and reasoning levels only —
+       * it carries no modality data — so the input a model accepts is asked from
+       * the Host per provider and cached for the lifetime of the menu.
+       */
+      const modalityOf = (provider, modelId) => {
+        const table = provider === null || provider === undefined ? undefined : mods[provider];
+        if (table === undefined || table === null) return null;
+        const row = table[modelId];
+        return row !== undefined && Array.isArray(row.input) ? row.input : null;
+      };
+      const isVisionModel = (provider, modelId) => {
+        const input = modalityOf(provider, modelId);
+        return input !== null && input.includes('image');
+      };
+
+      useEffect(() => {
+        if (!open || viewed === null || typeof loadModalities !== 'function') return;
+        const id = viewed.id;
+        if (modsAsked.current.has(id)) return;
+        modsAsked.current.add(id);
+        Promise.resolve(loadModalities(id)).then((value) => {
+          if (value === null || typeof value !== 'object' || value.models === null || typeof value.models !== 'object') {
+            modsAsked.current.delete(id);
+            return;
+          }
+          setMods((prev) => ({ ...prev, [id]: value.models }));
+        }, () => { modsAsked.current.delete(id); });
+      }, [open, viewed === null ? null : viewed.id, loadModalities]);
+
+      /** Hovering a row for 500ms explains what that model accepts; moving away drops it. */
+      const cancelTip = () => {
+        if (tipTimer.current) clearTimeout(tipTimer.current);
+        tipTimer.current = null;
+        setTip(null);
+        setTipInfo(null);
+      };
+      const showTip = (model, node) => {
+        if (!node || typeof node.getBoundingClientRect !== 'function') return;
+        const rect = node.getBoundingClientRect();
+        const width = 212;
+        const roomRight = window.innerWidth - rect.right - 18;
+        const left = roomRight >= width ? rect.right + 8 : Math.max(8, rect.left - 8 - width);
+        const top = Math.max(8, Math.min(rect.top + rect.height / 2 - 30, window.innerHeight - 96));
+        setTip({ modelId: model.id, name: model.name, left, top });
+        setTipInfo(null);
+        if (typeof loadModelInfo !== 'function') return;
+        Promise.resolve(loadModelInfo(viewed.id, model.id)).then((value) => {
+          if (value === null || typeof value !== 'object') return;
+          setTipInfo({
+            modelId: model.id,
+            input: Array.isArray(value.input) ? value.input : [],
+            contextWindow: value.contextWindow === undefined ? null : value.contextWindow,
+            maxTokens: value.maxTokens === undefined ? null : value.maxTokens,
+          });
+        }, () => {});
+      };
+      const scheduleTip = (model, node) => {
+        if (tipTimer.current) clearTimeout(tipTimer.current);
+        tipTimer.current = setTimeout(() => {
+          tipTimer.current = null;
+          showTip(model, node);
+        }, 500);
+      };
 
       /**
        * The wallet API belongs to the DeepSeek account provider only, so the
@@ -621,15 +756,20 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
         if (open) load();
       }, [open]);
 
-      /** Fetch the balance once per panel opening; the host caches it for a minute. */
+      /**
+       * Fetch the balance as soon as the menu opens, not when the account
+       * provider is viewed: the provider flyout lists that provider with its
+       * balance inline, so the number has to be there before the user picks it.
+       */
       useEffect(() => {
         if (!open) {
           setBalOpen(false);
           setBalPinned(false);
+          cancelTip();
           return;
         }
-        if (viewed !== null && viewed.id === 'deepseek-account' && bal === null) requestBalance(false);
-      }, [open, viewed === null ? null : viewed.id]);
+        if (typeof loadBalance === 'function') requestBalance(false);
+      }, [open]);
 
       /** Anchor the balance card under the pill, clamped into the viewport. */
       useLayoutEffect(() => {
@@ -654,6 +794,7 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
       useEffect(() => () => {
         if (hoverTimer.current) clearTimeout(hoverTimer.current);
         if (balTimer.current) clearTimeout(balTimer.current);
+        if (tipTimer.current) clearTimeout(tipTimer.current);
       }, []);
 
       const openMenu = () => {
@@ -757,8 +898,14 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
       },
       h('span', { className: 'mpc-mono' }, monogram(group)),
       h('span', { className: 'mpc-name' }, stripVisionSuffix(group.label)),
-      isVisionGroup(group) ? h('span', { className: 'mpc-tag' }, 'modlens') : null,
-      group.id === 'deepseek-account' && balanceText ? h('span', { className: 'mpc-bal-inline' }, balanceText) : null,
+      bridgeOf(group) === 'wrapper'
+        ? h('span', { className: 'mpc-tag' }, t('bridgeWrapper'))
+        : bridgeOf(group) === 'modlens'
+          ? h('span', { className: 'mpc-tag' }, 'modlens')
+          : null,
+      group.id === 'deepseek-account' && balanceText
+        ? h('span', { className: 'mpc-bal-inline', 'data-state': balState }, balanceText)
+        : null,
       current?.provider === group.id ? h(Check) : null);
 
       const failureRows = failures.map((failure) => h('button', {
@@ -800,7 +947,9 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
       },
       h('span', { className: 'mpc-mono' }, viewed ? monogram(viewed) : '·'),
       h('span', { className: 'mpc-name' }, viewed ? stripVisionSuffix(viewed.label) : t('select')),
-      viewedVision ? h('span', { className: 'mpc-tag' }, 'modlens') : null);
+      viewedVision
+        ? h('span', { className: 'mpc-tag' }, bridgeOf(viewed) === 'wrapper' ? t('bridgeWrapper') : 'modlens')
+        : null);
 
       /**
        * The header is a group, not one button: the balance pill is interactive
@@ -928,12 +1077,13 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
             onChange: (event) => setQuery(event.target.value),
           })
           : null,
-        h('div', { key: 'list', className: 'mpc-scroll', role: 'group', style: { maxHeight: pos ? Math.max(96, pos.maxHeight - 140) : undefined } },
+        h('div', { key: 'list', className: 'mpc-scroll', role: 'group', onScroll: cancelTip, style: { maxHeight: pos ? Math.max(96, pos.maxHeight - 140) : undefined } },
           !viewed ? h('div', { className: 'mpc-empty' }, state.status === 'loading' ? t('loadingList') : t('select')) : null,
           viewed && viewed.models.length === 0 ? h('div', { className: 'mpc-empty' }, t('emptyProvider')) : null,
           viewed && viewed.models.length > 0 && shownModels.length === 0 ? h('div', { className: 'mpc-empty' }, t('noMatch')) : null,
           ...shownModels.map((model) => {
             const active = current?.provider === viewed.id && current?.model === model.id;
+            const vision = isVisionModel(viewed.id, model.id);
             return h('button', {
               key: 'model:' + model.id,
               type: 'button',
@@ -942,10 +1092,14 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
               'aria-checked': active ? 'true' : 'false',
               'aria-disabled': busy ? 'true' : 'false',
               onClick: () => chooseModel(viewed, model),
+              onMouseEnter: (event) => scheduleTip(model, event.currentTarget),
+              onMouseLeave: cancelTip,
+              onBlur: cancelTip,
             },
             h('span', { className: 'mpc-name' }, viewedVision ? stripVisionSuffix(model.name) : model.name),
+            vision ? h('span', { className: 'mpc-tag mpc-tag-vision' }, h(Eye), t('modVision')) : null,
             model.badge ? h('span', { className: 'mpc-tag' }, resolve(model.badge.text)) : null,
-            active ? h(Check) : null);
+            h(Check, { on: active }));
           })),
         effortBar ? h('div', { key: 'sep', className: 'mpc-sep' }) : null,
         effortBar,
@@ -1044,6 +1198,36 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
         document.body)
         : null;
 
+      const tipCard = open && tip !== null ? ReactDOM.createPortal(
+        (() => {
+          const info = tipInfo !== null && tipInfo.modelId === tip.modelId ? tipInfo : null;
+          const input = info !== null ? info.input : modalityOf(viewed === null ? null : viewed.id, tip.modelId);
+          const context = info !== null && info.contextWindow !== null ? formatWindow(info.contextWindow) : null;
+          const output = info !== null && info.maxTokens !== null ? formatWindow(info.maxTokens) : null;
+          return h('div', {
+            className: 'mpc-tip',
+            role: 'tooltip',
+            style: { left: tip.left, top: tip.top },
+          },
+          h('div', { className: 'mpc-tip-name' }, stripVisionSuffix(tip.name)),
+          h('div', { className: 'mpc-tip-row' },
+            h('span', null, t('tipInput')),
+            input === null
+              ? h('span', { className: 'mpc-chip', 'data-on': 'false' }, t('tipUndeclared'))
+              : h(React.Fragment, null,
+                h('span', { className: 'mpc-chip' }, t('tipText')),
+                h('span', { className: 'mpc-chip', 'data-on': input.includes('image') ? 'true' : 'false' }, t('tipImage')))),
+          input === null ? h('div', { className: 'mpc-tip-meta' }, t('tipNoDeclare')) : null,
+          context === null && output === null
+            ? null
+            : h('div', { className: 'mpc-tip-meta' },
+              [context === null ? null : t('tipCtx', { value: context }), output === null ? null : t('tipOut', { value: output })]
+                .filter((part) => part !== null)
+                .join(' · ')));
+        })(),
+        document.body)
+        : null;
+
       return h(React.Fragment, null,
         h('button', {
           ref: triggerRef,
@@ -1061,7 +1245,8 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
         h(ChevDown)),
         menu,
         flyout,
-        balanceCard);
+        balanceCard,
+        tipCard);
     }
 
     return {
@@ -1161,6 +1346,23 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
             return envelope;
           });
         };
+        /**
+         * Catalog facts the session directory snapshot does not carry. Both go
+         * through this plugin's Host channel, which reads `ctx.llm`; a host that
+         * never mounted the channel simply answers null and the UI degrades to
+         * "not declared" instead of guessing.
+         */
+        const callHost = (method, payload) => {
+          if (connection === null || typeof connection !== 'object') return Promise.resolve(null);
+          const rpc = connection.rpc;
+          if (rpc === null || typeof rpc !== 'object' || typeof rpc.call !== 'function') return Promise.resolve(null);
+          return Promise.resolve(rpc.call(BALANCE_CHANNEL, method, payload)).then(
+            (result) => (result !== null && typeof result === 'object' && result.ok === true ? result.value : null),
+            () => null,
+          );
+        };
+        const loadModalities = (provider) => callHost('modalities', { provider });
+        const loadModelInfo = (provider, model) => callHost('modelinfo', { provider, model });
         const saveTeamMode = (sessionId, enabled) => {
           if (!agentTeams || typeof agentTeams.setEnabled !== 'function') {
             return Promise.resolve(t('teamUnavailable'));
@@ -1198,6 +1400,8 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
                 select: (selection) => (available ? directory.select(selection) : Promise.resolve(undefined)),
                 selectTeamMode: (enabled) => saveTeamMode(sessionId, enabled),
                 loadBalance: (force) => loadBalance(force),
+                loadModalities: (provider) => loadModalities(provider),
+                loadModelInfo: (provider, model) => loadModelInfo(provider, model),
               };
             },
           }, Bound));
