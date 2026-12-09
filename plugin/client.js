@@ -140,6 +140,8 @@ window.__ModuleLoader__.load({
 .mpc-trigger:disabled{cursor:default;opacity:.5}
 .mpc-trigger-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mpc-trigger-effort{flex:none;color:var(--dsw-alias-label-tertiary,#9ca3af);font-size:12px}
+.mpc-trigger-chev{flex:none;display:inline-flex;color:var(--dsw-alias-label-tertiary,#b0b4bb);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.mpc-trigger-chev[data-open="true"]{transform:rotate(180deg)}
 .mpc-menu{position:fixed;z-index:90;display:flex;flex-direction:column;width:268px;max-width:calc(100vw - 16px);padding:6px;border-radius:14px;border:1px solid rgba(17,24,39,.08);background-color:#ffffff;background-image:none;box-shadow:0 16px 40px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.06);color:var(--dsw-alias-label-primary,#111827);font-family:var(--dsw-font-family,inherit);overflow:hidden}
 html.dark .mpc-menu,html[data-theme="dark"] .mpc-menu,body.dark .mpc-menu{background-color:#2b2c31;border-color:rgba(255,255,255,.1)}
 .mpc-scroll{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:0;scrollbar-width:thin}
@@ -194,7 +196,7 @@ html.dark .mpc-chip,html[data-theme="dark"] .mpc-chip,body.dark .mpc-chip{backgr
 .mpc-bar:focus-visible .mpc-bar-track{box-shadow:0 0 0 3px rgba(234,88,12,.22)}
 @keyframes mpc-flow{from{background-position:0% 50%}to{background-position:200% 50%}}
 @keyframes mpc-knob{0%,100%{box-shadow:0 2px 6px rgba(15,23,42,.28),0 0 0 0 rgba(234,88,12,.5)}50%{box-shadow:0 2px 6px rgba(15,23,42,.28),0 0 0 8px rgba(234,88,12,0)}}
-@media (prefers-reduced-motion:reduce){.mpc-bar[data-max="true"] .mpc-bar-fill{animation:none}.mpc-bar[data-max="true"] .mpc-bar-knob{animation:none}.mpc-bar-fill,.mpc-bar-knob{transition:none}.mpc-menu-sub{animation:none}.mpc-chev{transition:none}}
+@media (prefers-reduced-motion:reduce){.mpc-bar[data-max="true"] .mpc-bar-fill{animation:none}.mpc-bar[data-max="true"] .mpc-bar-knob{animation:none}.mpc-bar-fill,.mpc-bar-knob{transition:none}.mpc-menu-sub{animation:none}.mpc-chev{transition:none}.mpc-trigger-chev{transition:none}}
 .mpc-menu-sub{z-index:91;width:240px;animation:mpc-sub-right .17s cubic-bezier(.2,.8,.2,1)}
 .mpc-menu-sub.mpc-sub-left{animation-name:mpc-sub-left}
 @keyframes mpc-sub-right{from{opacity:0;transform:translateX(-7px) scale(.97)}to{opacity:1;transform:none}}
@@ -1242,7 +1244,7 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
         h(DataIcon),
         h('span', { className: 'mpc-trigger-label' }, modelLabel),
         effortLabel ? h('span', { className: 'mpc-trigger-effort' }, effortLabel) : null,
-        h(ChevDown)),
+        h('span', { className: 'mpc-trigger-chev', 'data-open': open ? 'true' : 'false' }, h(ChevDown))),
         menu,
         flyout,
         balanceCard,
