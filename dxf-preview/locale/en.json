@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DXF preview",
+    "description": "View DXF, GDSII and OASIS layouts inline: a vector board with zoom, pan, layer toggles, hover inspection, snap measurements and two-version diff, exporting to PNG, SVG or A4 PDF. Opened by the dxf_preview tool.",
+    "detail": "docs/DETAIL.md"
+  }
+}

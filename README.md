@@ -1,55 +1,50 @@
-# dsh-model-pick-chip
+# wupeide518 的 DSH 插件索引
 
-DSH 插件索引（市场格式 1）+ 源码。插件本体在 [`plugin/`](./plugin)。
+个人维护的 [DeepSeek Harness](https://github.com/deepseek-ai) 插件索引（市场格式 1）+ 源码。
 
-> 索引目前提供 **1.4.0 / 1.3.0**。更早的版本（1.0.0/1.1.0/1.2.0）已从 `versions` 移除：
-> 1.0.0 与 1.1.0 因模块 id 与包名不一致，装上会「已加载但没注册」、看不到效果。
+| 插件 | 说明 | 源码 |
+| --- | --- | --- |
+| [`dsh-dxf-preview`](./dxf-preview) | 会话内直接看 DXF / GDSII / OASIS 版图：缩放平移、图层开关、吸附测量、两版对比，导出 PNG / SVG / A4 PDF | [`dxf-preview/`](./dxf-preview) |
+| [`dsh-model-pick-chip`](./plugin) | 供应商优先的模型选择器，替换输入框右下角的模型位 | [`plugin/`](./plugin) |
 
-## 装插件
+## 添加索引源
 
-1. DSH → **插件** → **发现** → **添加索引源**
-2. 填这个地址（**固定不变，订阅一次就够**）：
+DSH → **插件** → **发现** → **添加索引源**，填（**固定不变，订阅一次就够**）：
 
-   ```
-   https://cdn.jsdelivr.net/gh/wupeide518/dsh-model-pick-chip@main/index.json
-   ```
+```
+https://cdn.jsdelivr.net/gh/wupeide518/dsh-model-pick-chip@main/index.json
+```
 
-   jsdelivr 对 `@main` 有缓存，但每次发版后都会主动 purge，通常几分钟内就能看到新版本；
-   如果长时间不更新，说明缓存未刷新，稍后再试或让维护者 purge。
+jsDelivr 对 `@main` 有缓存；每次发版后会主动 purge，通常几分钟内可见新版本。能直连 GitHub 时可用等价地址：
 
-   能直连 GitHub 时等价用 raw：
-   `https://raw.githubusercontent.com/wupeide518/dsh-model-pick-chip/main/index.json`
+```
+https://raw.githubusercontent.com/wupeide518/dsh-model-pick-chip/main/index.json
+```
 
-3. 列表里出现 **dsh-model-pick-chip** → **安装** → 完全退出 DSH 再打开。
+## 安装
 
-安装过程由 pnpm 从 `git+https://github.com/...` 拉取，所以**需要能访问 github.com 并且装了 git**。
+列表里点 **安装** 即可。安装由 pnpm 从 `git+https://github.com/...` 拉取，**需要能访问 github.com，并且本机装了 git**。
 
-## 版本
+- `dsh-dxf-preview` 需要 DSH **0.3.x**（`engines.dsh: ^0.3.0-rc.1`），运行依赖见它的 [README](./dxf-preview/README.md#依赖)。
+- 市场暂不支持就地升级：出新版本时先卸载再安装。
 
-| 版本 | 说明 |
-| --- | --- |
-| 1.3.0 | 菜单底部补上 DSH 0.2.2-rc.3 新增的「启用智能体团队协作」开关（读 `agentTeam` 投影、写 `remote.agentTeams.setEnabled`，对话中关闭会先弹确认）；思考强度按供应商实际档位动态生成刻度与名称。 |
-| 1.2.0 | 客户端 bundle 的模块 id 改为 `dsh-model-pick-chip`（此前写成开发包名 `@local/model-pick-chip`，导致「已加载但没人认领」，槽位静默回落到内置选择器）。切换供应商时自动选中该供应商的第一个模型。 |
-| 1.1.0 | `cordis.patch.yml` 的行名改为发布包名；修 `ERR_MODULE_NOT_FOUND`。 |
-| 1.0.0 | 首个版本，不可用。 |
+## 仓库结构
 
-## 它做什么
+```
+index.json          # 市场索引（格式 1）
+dxf-preview/        # DXF 预览插件（发布快照，由 local 插件 scripts/publish.mjs 生成）
+plugin/             # 模型选择器插件
+README.md
+```
 
-把输入框右下角的模型选择器换成「供应商优先」两级结构：点顶部切换供应商，
-下方列该供应商的模型，底部一条思考强度滑条。
+## 发布约定
 
-顶替的是内置槽 `conversation.input.model`，靠 `priority: -1` 覆盖 ——
-**不改 app.asar**，卸载即恢复内置选择器。
-
-## 注意
-
-- **包的 `name`、`cordis.patch.yml` 里的行名、`client.js` 里
-  `__ModuleLoader__.load({ id })` 的 id 必须三者一致**。客户端加载器按
-  `package.json` 的 `name` 建图并认领注册，id 不一致时 bundle 会「加载成功但
-  没有注册」，插件看似 enabled 却不生效。
-- 依赖 DSH 内部槽契约，`engines.dsh` 限制在 `>=0.2.2-rc.1 <0.3.0`。
+- **包的 `name`、`cordis.patch.yml` 的行名、`client.js` 里 `__ModuleLoader__.load({ id })` 的 id 必须三者一致。**
+  客户端加载器按 `package.json` 的 `name` 建图并认领注册；id 不一致时 bundle 会「加载成功但没有注册」，插件看似 enabled 却不生效。
+- `index.json` 每个版本的 `source.commit` 必须指向**已经推送**的提交，`source.path` 指向该包目录。
 - 索引不签名，条目内容是声明；实际装什么由包的 manifest 决定。
-- 市场不支持升级，出新版本要先卸载再装。
-- **用「本地路径」安装的插件，卸载时会把那个目录一起删掉**（pnpm 对
-  `link:`/本路径依赖的行为）。卸载前先备份源码；从本索引安装的是 git 源，
-  装在 `node_modules` 里，不受这条影响。
+- **用「本地路径」安装的插件，卸载时会把那个目录一起删掉**（pnpm 对 `link:` 依赖的行为）。卸载前先备份源码；从本索引安装的是 git 源，装在 `node_modules` 里，不受这条影响。
+
+## License
+
+各插件目录内的 LICENSE（MIT）。

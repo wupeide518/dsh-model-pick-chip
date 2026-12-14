@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DXF 预览",
+    "description": "在会话里直接查看 DXF / GDSII / OASIS 版图：矢量画板支持缩放平移、图层开关、悬停查看、端点吸附测量与两版对比，可导出 PNG / SVG / A4 PDF，由 dxf_preview 工具触发。",
+    "detail": "docs/DETAIL.md"
+  }
+}
