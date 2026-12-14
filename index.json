@@ -10,6 +10,48 @@
   },
   "plugins": [
     {
+      "name": "dsh-dxf-preview",
+      "title": {
+        "en": "DXF / GDS / OASIS preview",
+        "zh": "DXF 预览"
+      },
+      "description": {
+        "en": "View DXF, GDSII and OASIS layouts inside the conversation: a vector board with zoom, pan, layer toggles, endpoint/edge snap measurements (distance, gap, angle, area, chain), two-version diff and PNG/SVG/A4 PDF export. Ships the dxf_preview tool plus a fenced-block board in the reply body.",
+        "zh": "在会话内直接查看 DXF / GDSII / OASIS 版图：矢量画板支持缩放平移、图层开关、端点/边吸附测量（距离、间距、角度、面积、链长）、两版对比，并可导出 PNG / SVG / A4 PDF；提供 dxf_preview 工具和正文围栏画板。"
+      },
+      "author": "wupeide518",
+      "homepage": "https://github.com/wupeide518/dsh-model-pick-chip",
+      "repository": {
+        "url": "https://github.com/wupeide518/dsh-model-pick-chip",
+        "directory": "dxf-preview"
+      },
+      "keywords": [
+        "dxf",
+        "gds",
+        "gdsii",
+        "oasis",
+        "layout",
+        "preview",
+        "measurement",
+        "export"
+      ],
+      "versions": [
+        {
+          "version": "0.3.1",
+          "publishTimestamp": 1797242935,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wupeide518/dsh-model-pick-chip",
+            "commit": "ba770d06a4e43f2d8791973fabf82730929c8c36",
+            "path": "dxf-preview"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    },
+    {
       "name": "dsh-model-pick-chip",
       "title": {
         "en": "Provider-first model picker",
