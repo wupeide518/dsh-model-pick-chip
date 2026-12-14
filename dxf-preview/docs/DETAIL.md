@@ -7,13 +7,13 @@
 直接在会话里说「看看这个 DXF：<路径>」即可。Agent 会调用 `dxf_preview` 工具，并在回复正文里附一个围栏块——它渲染成的就是画板本身，不用展开「运行详情」：
 
 ```dxf-preview
-E:\AI\仿真\互感deepseek\BIT_V9_hugan_param_final_new1_param.dxf
+E:\path\to\layout.dxf
 ```
 
 围栏里写绝对路径，或写 `{"file": "..."}`。手动调用工具时也请传绝对路径（相对路径按 Agent 进程的当前目录解析，通常不是会话工作区）：
 
 ```json
-{ "file": "E:/AI/日常/dxf-preview/docs/mock/sample_chip.dxf" }
+{ "file": "E:/path/to/layout.gds", "cell": "top_cell_name" }
 ```
 
 工具返回图纸摘要（文件名、尺寸、单位、实体数、图层数、DXF 版本、文件大小）。`.gds` / `.oas` 由 `gdstk` 直读（需要 Python 环境装 `gdstk`），图层按 `L{layer}/{datatype}` 展开。工具调用下方的卡片同样可用，但工具默认折叠在「运行详情」里，所以正文围栏是查看画板最直接的方式。失败时（文件不存在、格式不支持、超过 50 MB、解析异常）围栏显示具体错误并给出重试入口。
@@ -72,7 +72,7 @@ E:\AI\仿真\互感deepseek\BIT_V9_hugan_param_final_new1_param.dxf
 | 环境变量 `DXF_PREVIEW_PYTHON` | 指定 Python 解释器。默认依次探测 `D:\Program Files\Python39\python.exe`、Python 3.10/3.11、`python`、`python3`、`py`。 |
 | 环境变量 `DSH_DXF_PREVIEW_LOG` | 覆盖日志路径，默认 `%TEMP%\dxf-preview.log`。 |
 
-依赖：Python 3.8+、`ezdxf`（`pip install ezdxf`）。解析超时 120 秒。
+依赖：Python 3.8+（推荐 3.9+）、`ezdxf`（必需，DXF 解析与导出）、`gdstk`（可选，GDS/OASIS）、`PyMuPDF`（可选，PDF 导出）。解析超时 120 秒。
 
 ## 排错
 
@@ -96,7 +96,7 @@ E:\AI\仿真\互感deepseek\BIT_V9_hugan_param_final_new1_param.dxf
 
 ## 隐私
 
-工具只读取被点名的 DXF 文件；场景数据通过本机会话的 HTTP 路由回传，不外发网络。`/dxf-preview/scene` 只接受存在的文件路径且限制 50 MB。
+工具只读取被点名的 DXF / GDS / OASIS 文件；场景数据通过本机会话的 HTTP 路由回传，不外发网络。`/dxf-preview/scene` 与 `/dxf-preview/export` 只接受存在的文件路径且限制 50 MB。
 
 ## 实现
 

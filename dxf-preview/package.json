@@ -1,6 +1,6 @@
 {
   "name": "dsh-dxf-preview",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Preview DXF / GDSII / OASIS layouts inline in the conversation and in a full-screen viewer.",
   "keywords": [
     "dsh",
