@@ -1,4 +1,4 @@
-# DXF 预览（DXF / GDSII / OASIS preview）
+# 版图预览（DXF / GDSII / OASIS preview）
 
 在 DeepSeek Harness 的会话里直接看版图：工具调用不再是“路径 + 几句话”，而是一块可缩放、可平移、可开关图层、可量尺寸、可导出的矢量画板。
 
@@ -17,7 +17,7 @@
 https://cdn.jsdelivr.net/gh/wupeide518/dsh-model-pick-chip@main/index.json
 ```
 
-列表中出现 **DXF 预览（dsh-dxf-preview）** 后点安装。安装由 pnpm 从 `git+https://github.com/...` 拉取，需要能访问 GitHub 并本机装有 git。
+列表中出现 **版图预览（dsh-layout-preview）** 后点安装。安装由 pnpm 从 `git+https://github.com/...` 拉取，需要能访问 GitHub 并本机装有 git。
 
 要求 `engines.dsh: ^0.3.0-rc.1`（DSH 0.3.x）。市场暂不支持就地升级，出了新版本先卸载再装。
 

@@ -4,7 +4,7 @@
 
 | 插件 | 说明 | 源码 |
 | --- | --- | --- |
-| [`dsh-dxf-preview`](./dxf-preview) | 会话内直接看 DXF / GDSII / OASIS 版图：缩放平移、图层开关、吸附测量、两版对比，导出 PNG / SVG / A4 PDF | [`dxf-preview/`](./dxf-preview) |
+| [`dsh-layout-preview`](./layout-preview) | 会话内直接看 DXF / GDSII / OASIS 版图：缩放平移、图层开关、吸附测量、两版对比，导出 PNG / SVG / A4 PDF | [`layout-preview/`](./layout-preview) |
 | [`dsh-model-pick-chip`](./plugin) | 供应商优先的模型选择器，替换输入框右下角的模型位 | [`plugin/`](./plugin) |
 
 ## 添加索引源
@@ -25,14 +25,14 @@ https://raw.githubusercontent.com/wupeide518/dsh-model-pick-chip/main/index.json
 
 列表里点 **安装** 即可。安装由 pnpm 从 `git+https://github.com/...` 拉取，**需要能访问 github.com，并且本机装了 git**。
 
-- `dsh-dxf-preview` 需要 DSH **0.3.x**（`engines.dsh: ^0.3.0-rc.1`），运行依赖见它的 [README](./dxf-preview/README.md#依赖)。
+- `dsh-layout-preview` 需要 DSH **0.3.x**（`engines.dsh: ^0.3.0-rc.1`），运行依赖见它的 [README](./layout-preview/README.md#依赖)。
 - 市场暂不支持就地升级：出新版本时先卸载再安装。
 
 ## 仓库结构
 
 ```
 index.json          # 市场索引（格式 1）
-dxf-preview/        # DXF 预览插件（发布快照，由 local 插件 scripts/publish.mjs 生成）
+layout-preview/     # 版图预览插件（发布快照，由 local 插件 scripts/publish.mjs 生成）
 plugin/             # 模型选择器插件
 README.md
 ```

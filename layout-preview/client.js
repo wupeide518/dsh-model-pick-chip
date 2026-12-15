@@ -7,7 +7,7 @@
  * The card is registered on `tool.call.toolview` under the `dxf_preview` key.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-dxf-preview',
+  id: 'dsh-layout-preview',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -20,7 +20,7 @@ window.__ModuleLoader__.load({
     /* ------------------------------------------------------------------ */
 
     const DICT_EN = {
-      title: 'DXF preview',
+      title: 'Layout preview',
       open: 'Open preview',
       fullscreen: 'Full screen',
       download: 'Download PNG',
@@ -108,7 +108,7 @@ window.__ModuleLoader__.load({
     };
 
     const DICT_ZH = {
-      title: 'DXF 预览',
+      title: '版图预览',
       open: '打开预览',
       fullscreen: '全屏查看',
       download: '下载 PNG',

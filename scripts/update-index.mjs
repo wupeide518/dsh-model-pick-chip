@@ -1,11 +1,11 @@
 /**
- * Upsert the dxf-preview entry in this repository's market index.json.
+ * Upsert the layout-preview entry in this repository's market index.json.
  *
  * Usage (run from the index repository root):
  *   node scripts/update-index.mjs <version> <commit-sha>
  *
  * The commit must already be pushed: the index pins an immutable commit and a
- * package sub-directory (`dxf-preview`).
+ * package sub-directory (`layout-preview`).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -16,16 +16,18 @@ if (!version || !commit) {
 }
 
 const REPO = 'https://github.com/wupeide518/dsh-model-pick-chip';
-const DIR = 'dxf-preview';
-const NAME = 'dsh-dxf-preview';
+const DIR = 'layout-preview';
+const NAME = 'dsh-layout-preview';
+const LEGACY_NAMES = ['dsh-dxf-preview'];
 
 const index = JSON.parse(readFileSync('index.json', 'utf8'));
+index.plugins = index.plugins.filter((plugin) => !LEGACY_NAMES.includes(plugin.name));
 
 const entry = {
   name: NAME,
   title: {
-    en: 'DXF / GDS / OASIS preview',
-    zh: 'DXF 预览',
+    en: 'Layout preview (DXF / GDS / OASIS)',
+    zh: '版图预览（DXF / GDS / OASIS）',
   },
   description: {
     en: 'View DXF, GDSII and OASIS layouts inside the conversation: a vector board with zoom, pan, layer toggles, endpoint/edge snap measurements (distance, gap, angle, area, chain), two-version diff and PNG/SVG/A4 PDF export. Ships the dxf_preview tool plus a fenced-block board in the reply body.',
