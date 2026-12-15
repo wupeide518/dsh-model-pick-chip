@@ -10,10 +10,10 @@
   },
   "plugins": [
     {
-      "name": "dsh-dxf-preview",
+      "name": "dsh-layout-preview",
       "title": {
-        "en": "DXF / GDS / OASIS preview",
-        "zh": "DXF 预览"
+        "en": "Layout preview (DXF / GDS / OASIS)",
+        "zh": "版图预览（DXF / GDS / OASIS）"
       },
       "description": {
         "en": "View DXF, GDSII and OASIS layouts inside the conversation: a vector board with zoom, pan, layer toggles, endpoint/edge snap measurements (distance, gap, angle, area, chain), two-version diff and PNG/SVG/A4 PDF export. Ships the dxf_preview tool plus a fenced-block board in the reply body.",
@@ -23,7 +23,7 @@
       "homepage": "https://github.com/wupeide518/dsh-model-pick-chip",
       "repository": {
         "url": "https://github.com/wupeide518/dsh-model-pick-chip",
-        "directory": "dxf-preview"
+        "directory": "layout-preview"
       },
       "keywords": [
         "dxf",
@@ -37,26 +37,13 @@
       ],
       "versions": [
         {
-          "version": "0.3.2",
-          "publishTimestamp": 1797243059,
+          "version": "0.4.0",
+          "publishTimestamp": 1797305017,
           "source": {
             "type": "git",
             "url": "https://github.com/wupeide518/dsh-model-pick-chip",
-            "commit": "89b804c41cfc0865c7e4e68ce8bb2d1b612d0d88",
-            "path": "dxf-preview"
-          },
-          "engines": {
-            "dsh": "^0.3.0-rc.1"
-          }
-        },
-        {
-          "version": "0.3.1",
-          "publishTimestamp": 1797242935,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/wupeide518/dsh-model-pick-chip",
-            "commit": "ba770d06a4e43f2d8791973fabf82730929c8c36",
-            "path": "dxf-preview"
+            "commit": "c8c5ce7607610e5784b88efd357f27034197d0d9",
+            "path": "layout-preview"
           },
           "engines": {
             "dsh": "^0.3.0-rc.1"
