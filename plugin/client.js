@@ -1269,7 +1269,7 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
          * builds where the experimental feature is absent.
          */
         let agentTeams = null;
-        ctx.inject(['remote', 'remote.agentTeams'], (scope) => {
+        ctx.inject(['remote', 'remote:agentTeams'], (scope) => {
           agentTeams = scope.remote.agentTeams;
           return () => { agentTeams = null; };
         });
@@ -1280,7 +1280,7 @@ html.dark .mpc-card-row b,html[data-theme="dark"] .mpc-card-row b,body.dark .mpc
          * without the account provider.
          */
         let account = null;
-        ctx.inject(['remote', 'remote.account'], (scope) => {
+        ctx.inject(['remote', 'remote:account'], (scope) => {
           account = scope.remote.account;
           return () => { account = null; };
         });
